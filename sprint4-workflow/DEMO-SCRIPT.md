@@ -12,13 +12,19 @@ The human tasks can be done in Tasklist (claim the task, fill the form, **Comple
 
 ## Automated run (for the video)
 
-`demo.sh` does the steps below for you: it builds the screen (one tmux window with the Sprint 2 services in four panes), finds the `<KEY>` of every human task by itself, waits for the expected log lines, and shows a caption before each step. You press **Enter** once per step. The commands and data are the same as in this file.
+The recorded video of this demo (YouTube, unlisted): https://youtu.be/lhbpNZVlssY
 
-Install tmux once:
+`demo.sh` does the steps below for you. It builds one terminal window with six panes (presenter, the four services, and a live view of where each return is in the process), finds the `<KEY>` of every human task by itself, shows the form of the task, waits for the expected log lines, and shows a caption before each step. Everything happens in the terminal; no browser is needed. The commands and data are the same as in this file.
+
+Install tmux and ffmpeg once:
 ```
-brew install tmux
+brew install tmux ffmpeg
 ```
-Build the screen (Terminal 1, in this folder):
+**Record the video** (one command; hands off keyboard and mouse for about 10 minutes, Do Not Disturb on, other apps closed). It builds the screen, records it, runs all cases with automatic waits and writes `~/Movies/shopeasy-sprint4-demo.mp4` and the chapter list `~/Movies/shopeasy-demo-chapters.txt`:
+```
+./demo.sh record
+```
+**Or run it by hand** (you press Enter once per step). Build the screen:
 ```
 ./demo.sh up
 ```
@@ -31,7 +37,7 @@ Stop everything at the end:
 ./demo.sh down
 ```
 
-`up` starts RabbitMQ, the cluster (if it is not running), the REST mock, the gRPC service and the consumer, then attaches to the tmux window. `run` stops with a message if the state is not fresh (REST mock, Camunda instances): then `./demo.sh down`, `c8ctl cluster stop --purge`, `c8ctl cluster start` and `./demo.sh up` again. `run` writes the chapter list for the video description to `~/Movies/shopeasy-demo-chapters.txt`. The manual steps follow.
+`up` starts RabbitMQ, the cluster (if it is not running), the REST mock, the gRPC service and the consumer, then attaches to the tmux window. `run` stops with a message if the state is not fresh (REST mock, Camunda instances): then `./demo.sh down`, `c8ctl cluster stop --purge`, `c8ctl cluster start` and `./demo.sh up` again. The ERP page of the lecturer is not shown in the video; the step shows the prefilled link and the document number. The manual steps follow.
 
 ## Start
 

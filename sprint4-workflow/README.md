@@ -25,7 +25,7 @@ The target process of Sprint 1 runs as an executable Camunda 8 workflow. Archite
 | `src/main/java/de/shopeasy/workflow/` | worker application: `workers/` (six job workers), `poller/`, `returns/` (REST mock client), `status/` (status changes and events), `config/` |
 | `src/test/java/de/shopeasy/workflow/` | 91 tests: model with mocked workers (`ReturnsProcessTest`), model with real workers (`WorkersEndToEndTest`), one test class per worker and client |
 | `DEMO-SCRIPT.md` | the demo, one command per step |
-| `demo.sh` | presenter script for the demo video: runs the steps of `DEMO-SCRIPT.md` with captions, one Enter per step |
+| `demo.sh` | presenter script for the demo video: runs the steps of `DEMO-SCRIPT.md` with captions in one terminal window; `./demo.sh record` records the whole video (needs tmux and ffmpeg) |
 
 ## Requirements
 
@@ -49,6 +49,8 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
 
 ## Run the demo
+
+Demo video (YouTube, unlisted, about 7.5 minutes, no voice, captions on screen): https://youtu.be/lhbpNZVlssY
 
 The step-by-step demo with all cases is in [DEMO-SCRIPT.md](DEMO-SCRIPT.md). In short:
 
