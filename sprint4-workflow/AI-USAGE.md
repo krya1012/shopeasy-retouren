@@ -1,5 +1,16 @@
 # AI Use – Sprint 4 (Workflow (Camunda), 17.11.–8.12.2026)
 
+**Demo video (YouTube, unlisted, about 7.5 minutes, no voice, captions on screen): [https://youtu.be/lhbpNZVlssY](https://youtu.be/lhbpNZVlssY)**
+
+## Hand-in
+
+Upload this file to ILIAS (deadline **8.12.2026, 11:30**). Everything else is in the GitHub repository:
+
+- Demo video: [https://youtu.be/lhbpNZVlssY](https://youtu.be/lhbpNZVlssY) (all cases: marketplace and e-mail returns; accepted, rejected, manual review; gRPC service, shipping API and payment not reachable)
+- Repository: [https://github.com/krya1012/shopeasy-retouren](https://github.com/krya1012/shopeasy-retouren) (**private**: the lecturer must be invited as a collaborator, or the repository made public, before the meeting)
+- Sprint 4 folder: [sprint4-workflow](https://github.com/krya1012/shopeasy-retouren/tree/main/sprint4-workflow)
+- Start with [README.md](https://github.com/krya1012/shopeasy-retouren/blob/main/sprint4-workflow/README.md), [ARCHITECTURE.md](https://github.com/krya1012/shopeasy-retouren/blob/main/sprint4-workflow/ARCHITECTURE.md) (architecture, element mapping, error handling, test cases) and [DEMO-SCRIPT.md](https://github.com/krya1012/shopeasy-retouren/blob/main/sprint4-workflow/DEMO-SCRIPT.md) (the demo steps; `demo.sh` runs them for the video)
+
 According to the task, undocumented AI use leads to failing. Every entry: date, tool, co-author, purpose, review status. Overview of all sprints: [AI-USAGE.md](../AI-USAGE.md). GitHub repository: [https://github.com/krya1012/shopeasy-retouren](https://github.com/krya1012/shopeasy-retouren), this file: [sprint4-workflow/AI-USAGE.md](https://github.com/krya1012/shopeasy-retouren/blob/main/sprint4-workflow/AI-USAGE.md).
 
 **Co-authorship:** entries with Claude Code are created in sessions of **Yaraslau Krautsou** (co-author of Claude Code). Other people are named per entry in the column "Co-author".
