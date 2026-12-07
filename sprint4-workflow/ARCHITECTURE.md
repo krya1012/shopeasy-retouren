@@ -2,7 +2,7 @@
 
 Task: `Aufgabe DvG WS26_Sprint 4.pdf` (hand-in 8.12.2026, 11:30, ILIAS). Three parts: (1) system architecture with a workflow engine, (2) the target process as an executable Camunda model that uses the Sprint 2 services, has human tasks, gateways and rules, and handles errors, (3) a demo of the test cases.
 
-**State of this document (24.11.2026):** all three parts are implemented and tested: the model, the job workers that call the Sprint 2 services, and the demo ([DEMO-SCRIPT.md](DEMO-SCRIPT.md), every case was run live against the real services). Open: PNG export of the diagram (section 9).
+**State of this document (24.11.2026):** all three parts are implemented and tested: the model, the job workers that call the Sprint 2 services, and the demo ([DEMO-SCRIPT.md](DEMO-SCRIPT.md), every case was run live against the real services). Open: answers of the lecturer (section 9).
 
 ## 1. Architecture
 
@@ -232,6 +232,5 @@ The tests deploy the files of the folder `process/` (the build puts them on the 
 
 ## 9. Open
 
-1. Export of the diagram as PNG from the Camunda Modeler (`File → Export as Image`) into `process/returns-process.png`.
-2. Answers of the lecturer to the questions in section 8 and the assumptions in section 7.
-3. Sprint 5 replaces `t_parse` (AI agent, n8n), `t_ai` (AI agent) and `t_stock` (UiPath bot); the job types, IDs and variables stay.
+1. Answers of the lecturer to the questions in section 8 and the assumptions in section 7.
+2. Sprint 5 replaces `t_parse` (AI agent, n8n), `t_ai` (AI agent) and `t_stock` (UiPath bot); the job types, IDs and variables stay.

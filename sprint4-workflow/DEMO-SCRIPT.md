@@ -10,6 +10,29 @@ Open a new Terminal tab with Cmd+T. Stop a server with Ctrl+C. Needs Java 21+, `
 
 The human tasks can be done in Tasklist (claim the task, fill the form, **Complete task**). Each case below also shows the same step as a command (`c8ctl complete ut <KEY>`), which is faster for a live demo. `<KEY>` is the number in the first column of `c8ctl list ut --profile=local`; replace it by the number of the task you need.
 
+## Automated run (for the video)
+
+`demo.sh` does the steps below for you: it builds the screen (one tmux window with the Sprint 2 services in four panes), finds the `<KEY>` of every human task by itself, waits for the expected log lines, and shows a caption before each step. You press **Enter** once per step. The commands and data are the same as in this file.
+
+Install tmux once:
+```
+brew install tmux
+```
+Build the screen (Terminal 1, in this folder):
+```
+./demo.sh up
+```
+Run the demo (`./demo.sh run` is already typed in the presenter pane: press Enter, then Enter again for every step):
+```
+./demo.sh run
+```
+Stop everything at the end:
+```
+./demo.sh down
+```
+
+`up` starts RabbitMQ, the cluster (if it is not running), the REST mock, the gRPC service and the consumer, then attaches to the tmux window. `run` stops with a message if the state is not fresh (REST mock, Camunda instances): then `./demo.sh down`, `c8ctl cluster stop --purge`, `c8ctl cluster start` and `./demo.sh up` again. `run` writes the chapter list for the video description to `~/Movies/shopeasy-demo-chapters.txt`. The manual steps follow.
+
 ## Start
 
 **Step 1 – Terminal 1:** Go to the Sprint 2 folder and start RabbitMQ (the broker).
@@ -146,7 +169,7 @@ Expected: Terminal 3: `... SH-SNK-120-42: ACCEPT (0.95)` and `... SH-PNT-031-32:
 ```
 c8ctl complete ut <KEY> --variables '{"accepted":true,"justification":"Wear is minimal, accept"}' --profile=local
 ```
-Expected: Terminal 5: `MANUAL_REVIEW -> ACCEPTED`, `ACCEPTED -> REFUNDED`. The task "Book stock in ERP" appears.
+Expected: the task "Book stock in ERP" appears. The events `MANUAL_REVIEW -> ACCEPTED` and `ACCEPTED -> REFUNDED` follow in Terminal 5 after step 22.
 
 **Step 22 – Terminal 1:** Book the stock (ERP page) and finish. Take the key of `Book stock in ERP`.
 ```
@@ -192,7 +215,7 @@ Expected: `ArticleConditionService is running on port 9090`.
 ```
 c8ctl update job <JOB> --retries 3 --profile=local && c8ctl resolve inc <INCIDENT> --profile=local
 ```
-Expected: `Job ... updated`, `Incident ... resolved`. Terminal 5: `RECEIVED -> INSPECTED`; the case continues with the stock booking and the refund (finish it as in steps 12 and 13).
+Expected: `Job ... updated`, `Incident ... resolved`. Terminal 5: `RECEIVED -> INSPECTED`; the case continues with the stock booking and the refund. Finish it as in steps 12 and 13: take the key of `Book stock in ERP` and complete it with `{"erpDocumentNumber":"4900001236"}`; Terminal 5 shows `REFUNDED -> CLOSED` for `RET-2026-00465`.
 
 ## Case E: shipping API and payment provider (simulated)
 

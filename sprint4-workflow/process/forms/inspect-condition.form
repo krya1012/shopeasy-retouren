@@ -1,8 +1,8 @@
 {
   "components": [
     {
-      "type": "text",
       "text": "### Inspect and record condition\n\n**Return** {{returnId}} · **order** {{orderId}} · **customer** {{customerEmail}}\n\nOpen the parcel and record the condition of every item. The values are the same as in the gRPC condition service.",
+      "type": "text",
       "id": "Text_17",
       "layout": {
         "row": "row_0",
@@ -10,16 +10,13 @@
       }
     },
     {
-      "type": "dynamiclist",
-      "id": "List_24",
-      "path": "inspections",
       "label": "Items",
       "components": [
         {
+          "label": "SKU",
           "type": "textfield",
           "id": "Field_18",
           "key": "sku",
-          "label": "SKU",
           "layout": {
             "row": "row_0",
             "columns": null
@@ -27,10 +24,10 @@
           "readonly": true
         },
         {
+          "label": "Quantity",
           "type": "number",
           "id": "Field_19",
           "key": "quantity",
-          "label": "Quantity",
           "layout": {
             "row": "row_0",
             "columns": null
@@ -38,14 +35,7 @@
           "readonly": true
         },
         {
-          "type": "select",
-          "id": "Field_20",
-          "key": "condition",
           "label": "Condition",
-          "layout": {
-            "row": "row_0",
-            "columns": null
-          },
           "values": [
             {
               "label": "AS_NEW",
@@ -72,15 +62,22 @@
               "value": "MISSING_PARTS"
             }
           ],
+          "type": "select",
+          "id": "Field_20",
+          "key": "condition",
+          "layout": {
+            "row": "row_0",
+            "columns": null
+          },
           "validate": {
             "required": true
           }
         },
         {
+          "label": "Tag present",
           "type": "checkbox",
           "id": "Field_21",
           "key": "tagsPresent",
-          "label": "Tag present",
           "defaultValue": true,
           "layout": {
             "row": "row_0",
@@ -88,10 +85,10 @@
           }
         },
         {
+          "label": "Original packaging",
           "type": "checkbox",
           "id": "Field_22",
           "key": "originalPackaging",
-          "label": "Original packaging",
           "defaultValue": true,
           "layout": {
             "row": "row_0",
@@ -99,20 +96,23 @@
           }
         },
         {
+          "label": "Note",
           "type": "textfield",
           "id": "Field_23",
           "key": "inspectorNote",
-          "label": "Note",
           "layout": {
             "row": "row_0",
             "columns": null
           }
         }
       ],
+      "showOutline": true,
       "isRepeating": true,
       "allowAddRemove": false,
       "defaultRepetitions": 1,
-      "showOutline": true,
+      "type": "dynamiclist",
+      "id": "List_24",
+      "path": "inspections",
       "layout": {
         "row": "row_1",
         "columns": null
@@ -123,9 +123,9 @@
   "executionPlatformVersion": "8.8.0",
   "exporter": {
     "name": "Camunda Modeler",
-    "version": "5.34.0"
+    "version": "5.52.0"
   },
-  "schemaVersion": 18,
+  "schemaVersion": 19,
   "id": "inspect-condition",
   "type": "default"
 }

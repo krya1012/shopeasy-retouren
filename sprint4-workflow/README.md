@@ -11,19 +11,21 @@ The target process of Sprint 1 runs as an executable Camunda 8 workflow. Archite
 | 1. Architecture with workflow engine | done: [ARCHITECTURE.md](ARCHITECTURE.md) |
 | 2. Executable model: gateways, rules, human tasks, errors | done and tested: `process/` (BPMN, 2 DMN tables, 8 forms) |
 | 2. Services from Sprint 2 (REST mock, gRPC, RabbitMQ) | done: six job workers and the marketplace poller in `src/main/java/de/shopeasy/workflow/` |
-| 3. Demo of the test cases | done: [DEMO-SCRIPT.md](DEMO-SCRIPT.md) (marketplace and e-mail returns; accepted, rejected, manual review; gRPC service, shipping API and payment not reachable); 91 automated tests |
-| Open | PNG export of the diagram from the Camunda Modeler (`process/returns-process.png`); answers of the lecturer (ARCHITECTURE.md sections 7 and 8) |
+| 3. Demo of the test cases | done: [DEMO-SCRIPT.md](DEMO-SCRIPT.md) (marketplace and e-mail returns; accepted, rejected, manual review; gRPC service, shipping API and payment not reachable); 91 automated tests; the presenter script `demo.sh` runs all cases for the video |
+| Open | answers of the lecturer (ARCHITECTURE.md sections 7 and 8) |
 
 ## Folder
 
 | Path | Content |
 |---|---|
 | `process/returns-process.bpmn` | executable process `shopeasy-returns` (IDs as in Sprint 1) |
+| `process/returns-process.png` | image of the diagram (export from the Camunda Modeler) |
 | `process/registration-check.dmn`, `process/acceptance-decision.dmn` | the two rule tables |
 | `process/forms/*.form` | one Camunda Form per user task |
 | `src/main/java/de/shopeasy/workflow/` | worker application: `workers/` (six job workers), `poller/`, `returns/` (REST mock client), `status/` (status changes and events), `config/` |
 | `src/test/java/de/shopeasy/workflow/` | 91 tests: model with mocked workers (`ReturnsProcessTest`), model with real workers (`WorkersEndToEndTest`), one test class per worker and client |
 | `DEMO-SCRIPT.md` | the demo, one command per step |
+| `demo.sh` | presenter script for the demo video: runs the steps of `DEMO-SCRIPT.md` with captions, one Enter per step |
 
 ## Requirements
 
