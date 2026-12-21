@@ -54,7 +54,7 @@ Description of the interface (OpenAPI): http://localhost:8080/v3/api-docs, page 
 
 | Call | Purpose |
 |---|---|
-| `GET /api/v1/returns?status=NEW&marketplace=ZALANDO` | list, both filters are optional |
+| `GET /api/v1/returns?status=NEW&marketplace=ZALANDO&customerEmail=a@b.de` | list, all filters are optional (`customerEmail` added in Sprint 5: the AI agent reads the earlier returns of a customer; it also has a serial returner in the test data) |
 | `GET /api/v1/returns/{returnId}` | one report (404 if unknown) |
 | `GET /api/v1/orders/{orderId}` | order data (404 if unknown) |
 | `POST /api/v1/returns` with `{"orderId":"…","customerEmail":"…","items":[{"sku":"…","quantity":1}],"reason":"…"}` | **Added in Sprint 4:** a return of the web shop or e-mail channel (status `NEW`, no marketplace). 201 with `Location`; `reason` is optional; name and price of the articles come from the order. The header `Idempotency-Key` makes the call repeatable (same key: 200, the first return). 400 for missing or invalid data |

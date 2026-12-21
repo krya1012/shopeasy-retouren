@@ -43,11 +43,16 @@ public class ReturnController {
         this.store = store;
     }
 
-    /** {@code GET /api/v1/returns?status=NEW&marketplace=ZALANDO}: list, both filters are optional. */
+    /**
+     * {@code GET /api/v1/returns?status=NEW&marketplace=ZALANDO&customerEmail=a@b.de}: list, all filters are
+     * optional. The e-mail is compared without regard to upper and lower case (Sprint 5: the AI agent looks at
+     * the earlier returns of a customer).
+     */
     @GetMapping
     public ReturnList list(@RequestParam Optional<ReturnStatus> status,
-                           @RequestParam Optional<Marketplace> marketplace) {
-        return new ReturnList(store.find(status, marketplace));
+                           @RequestParam Optional<Marketplace> marketplace,
+                           @RequestParam Optional<String> customerEmail) {
+        return new ReturnList(store.find(status, marketplace, customerEmail));
     }
 
     /** {@code GET /api/v1/returns/{returnId}}: one report, or 404. */
