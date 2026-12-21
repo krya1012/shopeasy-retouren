@@ -1,53 +1,70 @@
 package de.shopeasy.workflow.workers;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import de.shopeasy.workflow.agent.AgentClient;
+import de.shopeasy.workflow.agent.AgentException;
+import de.shopeasy.workflow.agent.AssessRequest;
+import de.shopeasy.workflow.agent.Assessment;
+import de.shopeasy.workflow.agent.ReasonCategories;
 import io.camunda.client.annotation.JobWorker;
 import io.camunda.client.api.response.ActivatedJob;
 
 /**
  * Job type {@code assess-return} (step "Classify reason and compute fraud score", {@code t_ai}).
  *
- * <p><b>Stub for Sprint 4</b> with fixed test values: the real AI agent (n8n) follows in Sprint 5 and keeps the same
- * output variables. The reason category comes from the reason code; the fraud score is 0.1, or 0.85 for
- * {@code suspect@example.com}. For {@code ai-down@example.com} the assessment "fails": the worker completes the job
- * with {@code fraudScore = null} (no score), and the rules send the case to a person instead of deciding without a score.
+ * <p>Asks the {@link AgentClient}: in the mode {@code n8n} the AI agent of Sprint 5 (it reads the earlier returns of the
+ * customer and the order with its tools), in the mode {@code stub} fixed test values (Sprint 4). The score only
+ * advises; the rule table {@code registration-check} and people decide.
+ *
+ * <p>If the agent fails, the job is tried again while retries are left. On the last attempt the worker completes with
+ * {@code fraudScore = null} (no score) and the category of the reason code: the rules then send the case to a person,
+ * so an AI outage never blocks the process and never decides without a score.
  */
 @Component
 public class AssessReturnWorker {
 
+    private static final Logger log = LoggerFactory.getLogger(AssessReturnWorker.class);
+
+    private final AgentClient agent;
+    private final WorkflowErrors errors;
+
+    public AssessReturnWorker(AgentClient agent, WorkflowErrors errors) {
+        this.agent = agent;
+        this.errors = errors;
+    }
+
     @JobWorker(type = "assess-return")
     public Map<String, Object> handle(ActivatedJob job) {
         Map<String, Object> vars = job.getVariablesAsMap();
-        String email = Vars.email(vars);
-        Double score;
-        if (email.equals(Simulations.AI_DOWN)) {
-            score = null;
-        } else if (email.equals(Simulations.SUSPECT)) {
-            score = Simulations.SUSPECT_SCORE;
-        } else {
-            score = Simulations.NORMAL_SCORE;
+        String reason = Vars.text(vars, "reason");
+        AssessRequest request = new AssessRequest(Vars.text(vars, "returnId"), Vars.text(vars, "orderId"),
+                Vars.text(vars, "customerEmail"), Vars.objects(vars, "items"), reason, Vars.text(vars, "reasonText"),
+                vars.get("returnValue") instanceof Number n ? n.doubleValue() : null, Vars.text(vars, "emailBody"));
+        Assessment assessment;
+        try {
+            assessment = agent.assess(request);
+        } catch (AgentException e) {
+            if (job.getRetries() > 1) {
+                throw errors.temporary("AI assessment failed (" + (job.getRetries() - 1) + " attempts left): "
+                        + e.getMessage(), e);
+            }
+            log.warn("AI assessment failed on the last attempt, the case goes to a person: {}", e.getMessage());
+            assessment = new Assessment(ReasonCategories.of(reason), null, List.of(),
+                    "AI assessment not available: " + e.getMessage());
         }
         Map<String, Object> out = new HashMap<>();
-        out.put("reasonCategory", category(Vars.text(vars, "reason")));
-        out.put("fraudScore", score);
+        out.put("reasonCategory", assessment.reasonCategory());
+        out.put("fraudScore", assessment.fraudScore());
+        out.put("fraudSignals", assessment.fraudSignals());
+        out.put("fraudSignalsText", String.join(", ", assessment.fraudSignals()));
+        out.put("aiExplanation", assessment.explanation());
         return out;
-    }
-
-    static String category(String reason) {
-        if (reason == null) {
-            return "UNKNOWN";
-        }
-        return switch (reason) {
-            case "SIZE_TOO_SMALL", "SIZE_TOO_LARGE" -> "SIZE";
-            case "NOT_AS_DESCRIBED" -> "EXPECTATION";
-            case "DEFECTIVE" -> "QUALITY";
-            case "WRONG_ITEM" -> "SHIPPING_ERROR";
-            case "CHANGED_MIND" -> "CHANGED_MIND";
-            default -> "OTHER";
-        };
     }
 }

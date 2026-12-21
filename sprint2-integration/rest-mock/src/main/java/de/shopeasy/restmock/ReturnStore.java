@@ -39,10 +39,12 @@ public class ReturnStore {
     }
 
     /** Returns the reports that match the optional filters, sorted by returnId. */
-    public List<ReturnReport> find(Optional<ReturnStatus> status, Optional<Marketplace> marketplace) {
+    public List<ReturnReport> find(Optional<ReturnStatus> status, Optional<Marketplace> marketplace,
+                                   Optional<String> customerEmail) {
         return returns.values().stream()
                 .filter(r -> status.map(s -> r.status() == s).orElse(true))
                 .filter(r -> marketplace.map(m -> r.marketplace() == m).orElse(true))
+                .filter(r -> customerEmail.map(e -> r.customer().email().equalsIgnoreCase(e)).orElse(true))
                 .sorted(Comparator.comparing(ReturnReport::returnId))
                 .toList();
     }
@@ -155,6 +157,35 @@ public class ReturnStore {
         addShopOrder("ORD-2026-119004", now, 4, "CUST-90004", "m.richter@example.com",
                 item("SH-JKT-088-L", "Winterjacke", 2, "129.0"),
                 item("SH-BLZ-042-M", "Blazer Slim Fit", 1, "89.9"));
+        addSerialReturner(now);
+    }
+
+    /**
+     * Sprint 5 test data for the AI agent: a customer with four earlier returns in the last 60 days (web shop, so
+     * no marketplace; status CLOSED or REFUNDED, so the poller of Sprint 4 ignores them), almost all "changed my
+     * mind" with a high value, and a new order (a dress, 249 EUR) that can be returned next.
+     */
+    private void addSerialReturner(Instant now) {
+        String id = "CUST-90005";
+        String email = "serial.returner@example.com";
+        add("RET-2026-00440", "ORD-2026-118801", null, ReturnStatus.REFUNDED, ReasonCode.CHANGED_MIND,
+                "Gefällt mir nicht mehr", daysAgo(55), null, id, email,
+                item("SH-DRS-021-M", "Abendkleid", 1, "219.0"));
+        add("RET-2026-00444", "ORD-2026-118822", null, ReturnStatus.REFUNDED, ReasonCode.CHANGED_MIND,
+                "Doch nicht mein Stil", daysAgo(41), null, id, email,
+                item("SH-JKT-090-M", "Lederjacke", 1, "289.0"));
+        add("RET-2026-00449", "ORD-2026-118840", null, ReturnStatus.CLOSED, ReasonCode.NOT_AS_DESCRIBED,
+                "Sieht anders aus", daysAgo(27), null, id, email,
+                item("SH-DRS-024-S", "Cocktailkleid", 1, "179.0"));
+        add("RET-2026-00453", "ORD-2026-118866", null, ReturnStatus.REFUNDED, ReasonCode.CHANGED_MIND,
+                "Brauche ich nicht", daysAgo(12), null, id, email,
+                item("SH-SUT-005-50", "Anzug", 1, "349.0"));
+        addShopOrder("ORD-2026-119005", now, 6, id, email,
+                item("SH-DRS-033-M", "Seidenkleid", 1, "249.0"));
+    }
+
+    private static String daysAgo(int days) {
+        return Instant.now().minusSeconds(days * 24L * 3600).toString();
     }
 
     /** Adds an order of the web shop that was delivered {@code deliveredDaysAgo} days before {@code now}. */

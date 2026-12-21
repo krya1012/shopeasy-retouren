@@ -30,6 +30,16 @@ workflow:
   poller:
     enabled: true
     interval: PT10S
+  # AI part (Sprint 5). stub: fixed test values, no n8n needed (the default, as in Sprint 4).
+  # n8n: the AI workflow (reads e-mails) and the AI agent (assesses returns) in n8n; start the app with
+  # --workflow.agent.mode=n8n after importing the workflows (sprint5-rpa-ai/n8n/import.sh).
+  agent:
+    mode: stub
+    base-url: http://127.0.0.1:5678/webhook
+    # an AI agent with tools needs several LLM calls
+    timeout: PT45S
+    # an e-mail read with less confidence goes to a clerk
+    min-confidence: 0.8
 
 logging:
   pattern:

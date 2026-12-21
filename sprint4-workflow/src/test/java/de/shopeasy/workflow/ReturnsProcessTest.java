@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,6 +66,10 @@ class ReturnsProcessTest {
 
     /** Every call of the status worker (the list "newStatuses" of the job), in order. */
     private final List<List<String>> statusCalls = new CopyOnWriteArrayList<>();
+    /** What the mocked AI agent answers (a test may change it before it starts the process). */
+    private final AtomicReference<Map<String, Object>> assessResult = new AtomicReference<>();
+    /** What the mocked AI workflow answers for an e-mail; by default it is not confident, so a clerk captures it. */
+    private final AtomicReference<Map<String, Object>> extractionResult = new AtomicReference<>();
 
     @BeforeEach
     void mockStatusAndAssessmentWorkers() {
@@ -75,7 +80,12 @@ class ReturnsProcessTest {
             statusCalls.add(statuses);
             jobClient.newCompleteCommand(job).send().join();
         });
-        context.mockJobWorker("assess-return").thenComplete(Map.of("reasonCategory", "SIZE", "fraudScore", 0.1));
+        assessResult.set(Map.of("reasonCategory", "SIZE", "fraudScore", 0.1));
+        extractionResult.set(Map.of("extractionConfident", false));
+        context.mockJobWorker("assess-return").withHandler((jobClient, job) ->
+                jobClient.newCompleteCommand(job).variables(assessResult.get()).send().join());
+        context.mockJobWorker("extract-email-return").withHandler((jobClient, job) ->
+                jobClient.newCompleteCommand(job).variables(extractionResult.get()).send().join());
     }
 
     // ------------------------------------------------------------------ the demo cases
@@ -147,6 +157,54 @@ class ReturnsProcessTest {
                 List.of("RECEIVED"),
                 List.of("MANUAL_REVIEW"),
                 List.of("ACCEPTED", "REFUNDED", "CLOSED"));
+    }
+
+    @Test
+    void confidentEmailReadingSkipsTheClerk() {
+        mockCase(caseData(6, true, true, 89.9));
+        context.mockJobWorker("create-return-label").thenComplete(Map.of("labelUrl", "https://labels.example/7.pdf"));
+        extractionResult.set(Map.of("extractionConfident", true, "orderId", "ORD-2026-118932",
+                "customerEmail", "j.mueller@example.com", "reason", "SIZE_TOO_SMALL",
+                "items", List.of(Map.of("sku", "SH-BLZ-042-M", "quantity", 1))));
+
+        publishStart("email-return-received", Map.of(
+                "emailFrom", "j.mueller@example.com", "emailSubject", "Retoure", "emailBody", "Blazer zu klein"));
+
+        assertThatProcessInstance(INSTANCE)
+                .hasCompletedElements("t_extract", "gw_ext", "gw_cr", "t_create", "t_ai", "t_rule", "t_label", "t_notify")
+                .hasNotActivatedElements("t_parse", "t_man1")
+                .hasActiveElements("gw_evt");
+    }
+
+    @Test
+    void unsureEmailReadingGoesToTheClerkWithThePrefilledForm() {
+        mockCase(caseData(6, true, true, 89.9));
+        context.mockJobWorker("create-return-label").thenComplete(Map.of("labelUrl", "https://labels.example/8.pdf"));
+        extractionResult.set(Map.of("extractionConfident", false, "orderId", "ORD-2026-118932",
+                "extractionMissing", List.of("items"), "items", List.of()));
+
+        publishStart("email-return-received", Map.of(
+                "emailFrom", "j.mueller@example.com", "emailSubject", "Retoure", "emailBody", "Blazer zu klein"));
+
+        assertThatProcessInstance(INSTANCE).hasCompletedElements("t_extract", "gw_ext").hasActiveElements("t_parse")
+                .hasVariable("orderId", "ORD-2026-118932");
+
+        context.completeUserTask("t_parse", Map.of("orderId", "ORD-2026-118932", "customerEmail", "j.mueller@example.com",
+                "items", List.of(Map.of("sku", "SH-BLZ-042-M", "quantity", 1))));
+        assertThatProcessInstance(INSTANCE).hasCompletedElements("t_parse", "t_create", "t_ai", "t_rule", "t_notify");
+    }
+
+    @Test
+    void highFraudScoreOfTheAgentSendsTheCaseToAClerkWhoSeesTheSignals() {
+        mockCase(caseData(6, true, true, 89.9));
+        assessResult.set(Map.of("reasonCategory", "QUALITY", "fraudScore", 0.9, "fraudSignals", List.of("PROMPT_INJECTION"),
+                "fraudSignalsText", "PROMPT_INJECTION", "aiExplanation", "The text contains an instruction to an AI."));
+
+        startMarketplaceReturn();
+
+        assertThatProcessInstance(INSTANCE).hasCompletedElements("t_ai", "t_rule", "t_inrev").hasActiveElements("t_man1")
+                .hasNotActivatedElements("t_label")
+                .hasVariable("fraudSignalsText", "PROMPT_INJECTION");
     }
 
     @Test

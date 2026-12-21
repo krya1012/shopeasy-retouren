@@ -27,6 +27,7 @@ Commands of a sprint run inside its folder, for Sprint 2: `cd sprint2-integratio
 - The models in `sprint1-bpm/` are maintained in the Camunda Modeler; the diagrams (PNG) are exported there (File → Export as Image).
 - [Sprint 2: README](sprint2-integration/README.md), [task analysis](sprint2-integration/TASK-ANALYSIS.md), [demo script](sprint2-integration/DEMO-SCRIPT.md)
 - [Sprint 4: README](sprint4-workflow/README.md), [architecture and workflow model](sprint4-workflow/ARCHITECTURE.md), [demo script](sprint4-workflow/DEMO-SCRIPT.md)
+- [Sprint 5: README](sprint5-rpa-ai/README.md), [UiPath bot: build guide and as-built notes](sprint5-rpa-ai/rpa/UIPATH-BUILD-GUIDE.md), [bot test results](sprint5-rpa-ai/rpa/TEST-CASES.md), [agent evaluation](sprint5-rpa-ai/agent-tests/EVALUATION.md), [reflection RPA and AI agent](sprint5-rpa-ai/REFLECTION.md), [demo script](sprint5-rpa-ai/DEMO-SCRIPT.md)
 - [AI use (mandatory documentation)](AI-USAGE.md): overview, one `AI-USAGE.md` file per sprint folder
 
 ## Note

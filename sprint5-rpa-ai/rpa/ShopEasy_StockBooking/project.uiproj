@@ -1,0 +1,6 @@
+{
+  "ProjectType": "Process",
+  "Name": "ShopEasy_StockBooking",
+  "Description": null,
+  "MainFile": "Main.xaml"
+}

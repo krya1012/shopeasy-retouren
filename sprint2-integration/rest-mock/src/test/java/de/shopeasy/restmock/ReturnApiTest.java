@@ -33,7 +33,7 @@ class ReturnApiTest {
     void listWithoutFilterReturnsAllReturns() throws Exception {
         mvc.perform(get("/api/v1/returns"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.length()").value(6));
+                .andExpect(jsonPath("$.data.length()").value(10));
     }
 
     @Test
@@ -43,6 +43,21 @@ class ReturnApiTest {
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].marketplace").value("ZALANDO"))
                 .andExpect(jsonPath("$.data[0].status").value("NEW"));
+    }
+
+    @Test
+    void filterByCustomerEmailIgnoresCase() throws Exception {
+        mvc.perform(get("/api/v1/returns").param("customerEmail", "Serial.Returner@Example.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(4))
+                .andExpect(jsonPath("$.data[0].customer.email").value("serial.returner@example.com"));
+    }
+
+    @Test
+    void filterByUnknownCustomerEmailGivesAnEmptyList() throws Exception {
+        mvc.perform(get("/api/v1/returns").param("customerEmail", "nobody@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0));
     }
 
     @Test
@@ -256,7 +271,7 @@ class ReturnApiTest {
                 .andExpect(jsonPath("$.returnId").value("RET-2026-00463"));
 
         mvc.perform(get("/api/v1/returns"))
-                .andExpect(jsonPath("$.data.length()").value(7));
+                .andExpect(jsonPath("$.data.length()").value(11));
     }
 
     @Test
@@ -298,7 +313,7 @@ class ReturnApiTest {
                     .andExpect(status().isBadRequest());
         }
         mvc.perform(get("/api/v1/returns"))
-                .andExpect(jsonPath("$.data.length()").value(6));
+                .andExpect(jsonPath("$.data.length()").value(10));
     }
 
     @Test
