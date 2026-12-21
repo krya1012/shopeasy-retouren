@@ -2,7 +2,7 @@
   "components": [
     {
       "type": "text",
-      "text": "### Book stock in ERP\n\n**Return** {{returnId}} · **order** {{orderId}} · **customer** {{customerEmail}}\n\n1. Open the [ERP booking page]({{erpUrl}}) (data is prefilled).\n2. Check the items, enter warehouse, date and clerk, press **Buchen**.\n3. Copy the document number into the field below.",
+      "text": "### Book stock in ERP\n\n**Return** {{returnId}} · **order** {{orderId}} · **customer** {{customerEmail}}\n\n1. Start the **attended UiPath bot** `ShopEasy_StockBooking` with the return, the order and the items of this task. The bot books on the ERP page and shows the document number.\n2. If the bot fails, book by hand: open the [ERP booking page]({{erpUrl}}) (data is prefilled), check the items, enter warehouse, date and clerk, press **Buchen**.\n3. Copy the document number into the field below.",
       "id": "Text_30",
       "layout": {
         "row": "row_0",

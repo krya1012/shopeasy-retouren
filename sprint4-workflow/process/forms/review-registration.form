@@ -2,7 +2,7 @@
   "components": [
     {
       "type": "text",
-      "text": "### Review registration\n\n**Return** {{returnId}} · **order** {{orderId}} · **customer** {{customerEmail}}\n\n**Rule result:** {{registrationCheck.result}}: {{registrationCheck.explanation}}\n\n**Days from delivery to registration:** {{daysSinceDelivery}} · **fraud score:** {{fraudScore}} · **reason:** {{reason}}",
+      "text": "### Review registration\n\n**Return** {{returnId}} · **order** {{orderId}} · **customer** {{customerEmail}}\n\n**Rule result:** {{registrationCheck.result}}: {{registrationCheck.explanation}}\n\n**Days from delivery to registration:** {{daysSinceDelivery}} · **fraud score:** {{fraudScore}} · **reason:** {{reason}}\n\n**AI assessment:** signals {{fraudSignalsText}} · {{aiExplanation}}",
       "id": "Text_12",
       "layout": {
         "row": "row_0",

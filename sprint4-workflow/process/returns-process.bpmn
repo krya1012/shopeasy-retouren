@@ -31,6 +31,8 @@
         <bpmn:flowNodeRef>s_mkt</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>s_web</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>s_mail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>t_extract</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>gw_ext</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>t_parse</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>gw_cr</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>t_create</bpmn:flowNodeRef>
@@ -93,18 +95,32 @@
       <bpmn:messageEventDefinition id="MessageEventDefinition_s_web" messageRef="Message_Webshop" />
     </bpmn:startEvent>
     <bpmn:startEvent id="s_mail" name="Return reported by e-mail">
-      <bpmn:documentation>Message "email-return-received". Variables: emailFrom, emailSubject, emailBody. Sprint 4: the e-mail is simulated (published with c8ctl). Sprint 5 reads a real mailbox.</bpmn:documentation>
+      <bpmn:documentation>Message "email-return-received". Variables: emailFrom, emailSubject, emailBody. The e-mail is simulated (published with c8ctl); a real mailbox is not part of the prototype. Next step: t_extract (AI workflow).</bpmn:documentation>
       <bpmn:outgoing>f3</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_s_mail" messageRef="Message_Email" />
     </bpmn:startEvent>
-    <bpmn:userTask id="t_parse" name="Capture return from e-mail&#10;«Human (AI in Sprint 5)»">
-      <bpmn:documentation>Sprint 4: a clerk reads the e-mail and types order, customer, items and reason into the form. Sprint 5 replaces this task by the n8n AI agent (same output variables). Missing reason: the case is created without reason and the rule sends it to manual review.</bpmn:documentation>
+    <bpmn:serviceTask id="t_extract" name="Read e-mail&#10;«AI workflow (n8n)»">
+      <bpmn:documentation>Job worker "extract-email-return" (Sprint 5). Calls the n8n AI workflow "return-extract" (an LLM reads order number, customer, articles and reason from the free text; a guard in n8n checks patterns and the reason code). Output: orderId, customerEmail, items, reason, reasonText, extractionConfident, extractionConfidence, extractionMissing, extractionInjectionSuspected. extractionConfident is true only if the confidence is 0.8 or more, nothing is missing and the text contains no instruction to an AI assistant. If n8n fails on the last attempt, or in the stub mode, the worker completes with extractionConfident = false: a clerk takes over.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="extract-email-return" retries="3" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f3b</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="gw_ext" name="Read with confidence?" default="f3d">
+      <bpmn:documentation>Human in the loop: only a confident, complete reading goes on without a person. Everything else (including an AI outage) is the default flow to the clerk.</bpmn:documentation>
+      <bpmn:incoming>f3b</bpmn:incoming>
+      <bpmn:outgoing>f3c</bpmn:outgoing>
+      <bpmn:outgoing>f3d</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_parse" name="Check / capture return from e-mail&#10;«Human, if the AI is unsure»">
+      <bpmn:documentation>Human fallback of t_extract. The form is prefilled with what the AI read (order, customer, articles, reason); the clerk checks it against the e-mail text and corrects or completes it. Missing reason: the case is created without reason and the rule sends it to manual review.</bpmn:documentation>
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="capture-email-return" />
         <zeebe:assignmentDefinition candidateGroups="customer-service" />
       </bpmn:extensionElements>
-      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:incoming>f3d</bpmn:incoming>
       <bpmn:outgoing>f4</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:exclusiveGateway id="gw_cr">
@@ -112,6 +128,7 @@
       <bpmn:incoming>f1</bpmn:incoming>
       <bpmn:incoming>f2</bpmn:incoming>
       <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:incoming>f3c</bpmn:incoming>
       <bpmn:outgoing>f45</bpmn:outgoing>
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="t_create" name="Create return case&#10;«System»">
@@ -125,8 +142,8 @@
         <bpmn:targetRef>DS_case</bpmn:targetRef>
       </bpmn:dataOutputAssociation>
     </bpmn:serviceTask>
-    <bpmn:serviceTask id="t_ai" name="Classify reason &#38; compute fraud score&#10;«AI agent (stub in Sprint 4)»">
-      <bpmn:documentation>Job worker "assess-return". Sprint 4: stub with fixed test values (fraudScore by the return ID). Sprint 5: n8n AI agent. Output: reasonCategory, fraudScore. If the assessment fails, the worker completes with fraudScore = null; the rule then sends the case to manual review.</bpmn:documentation>
+    <bpmn:serviceTask id="t_ai" name="Classify reason &#38; compute fraud score&#10;«AI agent (n8n)»">
+      <bpmn:documentation>Job worker "assess-return". Calls the n8n AI agent "return-assess" (Sprint 5): an LLM with two read-only tools (the order, the earlier returns of the customer) classifies the reason and looks for fraud signals; a guard in n8n and a second check in the worker validate the answer and catch instructions to an AI assistant (score at least 0.9). In the mode stub (default) it gives fixed test values as in Sprint 4. Output: reasonCategory, fraudScore, fraudSignals, fraudSignalsText, aiExplanation. The score only advises. If the assessment fails on the last attempt, the worker completes with fraudScore = null; the rule then sends the case to manual review.</bpmn:documentation>
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="assess-return" retries="3" />
       </bpmn:extensionElements>
@@ -276,8 +293,8 @@
       <bpmn:outgoing>f35</bpmn:outgoing>
       <bpmn:outgoing>f36</bpmn:outgoing>
     </bpmn:parallelGateway>
-    <bpmn:userTask id="t_stock" name="Book stock in ERP&#10;«Human (RPA in Sprint 5)»">
-      <bpmn:documentation>Sprint 4: a person books the stock in the simulated ERP page (link with prefilled data in the form) and enters the document number. Stock type: FREI if the item is AS_NEW, otherwise BWARE. Sprint 5: UiPath bot. If the ERP page reports an error, book again or ask the lecturer's simulation to turn off random errors.</bpmn:documentation>
+    <bpmn:userTask id="t_stock" name="Book stock in ERP&#10;«Human with attended RPA bot»">
+      <bpmn:documentation>The ERP has no API, only a web page (the lecturer's simulation). The clerk starts the attended UiPath bot (sprint5-rpa-ai/rpa) with the data of the form; the bot books on the page and returns the document number, which the clerk enters. If the bot fails, the clerk books by hand on the page (link in the form). Stock type: FREI if the item is AS_NEW, otherwise BWARE. Integration of the bot as an unattended robot (Orchestrator, Camunda UiPath connector) is the optional extension of the task and not implemented.</bpmn:documentation>
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="book-stock-erp" />
@@ -471,7 +488,12 @@
     <bpmn:dataStoreReference id="DS_erp" name="ERP (simulated page)" />
     <bpmn:sequenceFlow id="f1" sourceRef="s_web" targetRef="gw_cr" />
     <bpmn:sequenceFlow id="f2" sourceRef="s_mkt" targetRef="gw_cr" />
-    <bpmn:sequenceFlow id="f3" sourceRef="s_mail" targetRef="t_parse" />
+    <bpmn:sequenceFlow id="f3" sourceRef="s_mail" targetRef="t_extract" />
+    <bpmn:sequenceFlow id="f3b" sourceRef="t_extract" targetRef="gw_ext" />
+    <bpmn:sequenceFlow id="f3c" name="confident" sourceRef="gw_ext" targetRef="gw_cr">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=extractionConfident = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f3d" name="unsure" sourceRef="gw_ext" targetRef="t_parse" />
     <bpmn:sequenceFlow id="f4" sourceRef="t_parse" targetRef="gw_cr" />
     <bpmn:sequenceFlow id="f45" sourceRef="gw_cr" targetRef="t_create" />
     <bpmn:sequenceFlow id="f5" sourceRef="t_create" targetRef="t_ai" />
@@ -540,7 +562,7 @@
       <bpmn:text>W13: status message to the customer for label, goods receipt and result; every status change is also an event (RabbitMQ, Sprint 2).</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:textAnnotation id="Ann_Leg">
-      <bpmn:text>Colour = target implementation: blue = system/service/messaging · green = rules (DMN) · orange = human · purple = software robot (RPA, Sprint 5) · red = AI (Sprint 5). In Sprint 4 the red and purple steps run as user tasks or stubs.</bpmn:text>
+      <bpmn:text>Colour = target implementation: blue = system/service/messaging · green = rules (DMN) · orange = human · purple = software robot (RPA) · red = AI (n8n). Purple t_stock: the clerk starts the attended bot. The AI steps run with the stub values unless the app is started with --workflow.agent.mode=n8n.</bpmn:text>
     </bpmn:textAnnotation>
     <bpmn:association id="Assoc_2" sourceRef="Ann_2" targetRef="t_notify" />
     <bpmn:association id="Assoc_3" sourceRef="Ann_3" targetRef="t_notify" />
@@ -583,8 +605,17 @@
           <dc:Bounds x="534" y="162" width="100" height="46" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="t_parse_di" bpmnElement="t_parse" bioc:stroke="#831311" bioc:fill="#ffcdd2">
+      <bpmndi:BPMNShape id="t_extract_di" bpmnElement="t_extract" bioc:stroke="#831311" bioc:fill="#ffcdd2">
         <dc:Bounds x="455" y="290" width="110" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gw_ext_di" bpmnElement="gw_ext" isMarkerVisible="true">
+        <dc:Bounds x="620" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="601" y="268" width="88" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_parse_di" bpmnElement="t_parse" bioc:stroke="#6b3c00" bioc:fill="#ffe0b2">
+        <dc:Bounds x="740" y="290" width="110" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="gw_cr_di" bpmnElement="gw_cr" isMarkerVisible="true">
         <dc:Bounds x="235" y="445" width="50" height="50" />
@@ -758,7 +789,7 @@
         <dc:Bounds x="1085" y="155" width="180" height="95" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Ann_Leg_di" bpmnElement="Ann_Leg">
-        <dc:Bounds x="660" y="150" width="360" height="70" />
+        <dc:Bounds x="660" y="150" width="360" height="95" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
         <di:waypoint x="350" y="203" />
@@ -776,9 +807,30 @@
         <di:waypoint x="510" y="203" />
         <di:waypoint x="510" y="290" />
       </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3b_di" bpmnElement="f3b">
+        <di:waypoint x="565" y="330" />
+        <di:waypoint x="620" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3c_di" bpmnElement="f3c">
+        <di:waypoint x="645" y="355" />
+        <di:waypoint x="645" y="400" />
+        <di:waypoint x="260" y="400" />
+        <di:waypoint x="260" y="445" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="578" y="372" width="48" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3d_di" bpmnElement="f3d">
+        <di:waypoint x="670" y="330" />
+        <di:waypoint x="740" y="330" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="686" y="312" width="40" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
-        <di:waypoint x="455" y="330" />
-        <di:waypoint x="260" y="330" />
+        <di:waypoint x="795" y="370" />
+        <di:waypoint x="795" y="400" />
+        <di:waypoint x="260" y="400" />
         <di:waypoint x="260" y="445" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="f45_di" bpmnElement="f45">
