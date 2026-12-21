@@ -6,9 +6,9 @@ Period 8.12.2026–12.1.2027. Hand-in in ILIAS by 11:30. Task: `Aufgabe DvG WS26
 
 | Part of the task | State |
 |---|---|
-| 1. RPA bot for the ERP stock booking (`t_stock`) with tests | guide and test cases written: [rpa/UIPATH-BUILD-GUIDE.md](rpa/UIPATH-BUILD-GUIDE.md), [rpa/TEST-CASES.md](rpa/TEST-CASES.md). **Open: the team builds the bot in Studio Web, runs the tests, adds the export, log and screenshots.** Camunda integration of the bot (optional) is not built. |
+| 1. RPA bot for the ERP stock booking (`t_stock`) with tests | built and tested in UiPath Studio Web (project `ShopEasy_StockBooking`, attended, Debug runs of 21.12.2026): design and as-built notes in [rpa/UIPATH-BUILD-GUIDE.md](rpa/UIPATH-BUILD-GUIDE.md), results of T1 to T11 in [rpa/TEST-CASES.md](rpa/TEST-CASES.md). **Open: export or publish the project and add it to `rpa/`, add Studio Web screenshots, repeat the key tests (T1, T5, T9) before the demo.** Not built: input check before the browser opens, screenshot on error, Camunda integration of the bot (optional). |
 | 2. AI agent (n8n) for the reason and fraud check, with tests, integrated into Camunda | done: [n8n/](n8n/) (two workflows), [agent-tests/](agent-tests/) (20 mails, evaluation [EVALUATION.md](agent-tests/EVALUATION.md)), integration in `../sprint4-workflow` (service task `t_extract`, `t_ai`, 121 automated tests); live run with the local cluster done once |
-| 3. Reflection RPA compared with AI agent | draft: [REFLECTION.md](REFLECTION.md); **open: the team checks it and adds its own experience from the bot** |
+| 3. Reflection RPA compared with AI agent | draft: [REFLECTION.md](REFLECTION.md); **open: the team checks it; section 2 now holds the observations from the bot tests** |
 | Open | answers of the lecturer (REFLECTION.md, last section); personal reflection of Sprint 6 (written by each person without AI) |
 
 ## What was built
@@ -32,6 +32,6 @@ Period 8.12.2026–12.1.2027. Hand-in in ILIAS by 11:30. Task: `Aufgabe DvG WS26
 |---|---|
 | `n8n/` | the two workflows as JSON, `import.sh` |
 | `agent-tests/` | `emails.json` (20 cases), `evaluate.sh`, `report.sh`, `results/`, `EVALUATION.md` |
-| `rpa/` | build guide and test cases of the UiPath bot (project export and log to be added by the team) |
+| `rpa/` | build guide (design and as built) and test cases with results of the UiPath bot (project export and screenshots still to be added) |
 | `REFLECTION.md` | comparison RPA and AI agent (team), questions for the lecturer |
 | `DEMO-SCRIPT.md` | steps for the demo |
