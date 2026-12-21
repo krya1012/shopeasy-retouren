@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -25,7 +26,7 @@ public class RestReturnsApi implements ReturnsApi {
 
     private final RestClient rest;
 
-    public RestReturnsApi(RestClient restMockClient) {
+    public RestReturnsApi(@Qualifier("restMockClient") RestClient restMockClient) {
         this.rest = restMockClient;
     }
 

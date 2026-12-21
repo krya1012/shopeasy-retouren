@@ -25,7 +25,9 @@ public final class Fixtures {
 
     public static WorkflowProperties properties() {
         return new WorkflowProperties("http://localhost:8081", "localhost:9090", Duration.ZERO,
-                new WorkflowProperties.Poller(true, Duration.ofSeconds(10)));
+                new WorkflowProperties.Poller(true, Duration.ofSeconds(10)),
+                new WorkflowProperties.Agent(WorkflowProperties.Agent.Mode.STUB, "http://localhost:5678/webhook",
+                        Duration.ofSeconds(5), 0.8));
     }
 
     public static WorkflowErrors errors() {

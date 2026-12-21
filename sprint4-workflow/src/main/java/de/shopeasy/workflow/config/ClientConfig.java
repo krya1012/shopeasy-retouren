@@ -38,6 +38,15 @@ public class ClientConfig {
         return RestClient.builder().baseUrl(properties.restMockUrl()).requestFactory(factory).build();
     }
 
+    /** HTTP client for the n8n webhooks (Sprint 5): the read timeout is long, because the AI agent calls an LLM. */
+    @Bean
+    RestClient n8nClient(WorkflowProperties properties) {
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
+        factory.setReadTimeout(properties.agent().timeout());
+        return RestClient.builder().baseUrl(properties.agent().baseUrl()).requestFactory(factory).build();
+    }
+
     /** The gRPC connection. It connects on the first call, so the application starts even if the service is down. */
     @Bean(destroyMethod = "shutdownNow")
     ManagedChannel conditionChannel(WorkflowProperties properties) {

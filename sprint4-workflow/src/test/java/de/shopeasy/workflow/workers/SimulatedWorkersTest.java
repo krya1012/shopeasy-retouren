@@ -8,6 +8,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import de.shopeasy.workflow.agent.ReasonCategories;
+import de.shopeasy.workflow.agent.StubAgentClient;
 import de.shopeasy.workflow.support.Fixtures;
 import io.camunda.client.exception.BpmnError;
 import io.camunda.client.exception.JobError;
@@ -15,7 +17,7 @@ import io.camunda.client.exception.JobError;
 /** Tests the three simulated systems: AI assessment, shipping API, payment provider. */
 class SimulatedWorkersTest {
 
-    private final AssessReturnWorker assess = new AssessReturnWorker();
+    private final AssessReturnWorker assess = new AssessReturnWorker(new StubAgentClient(), Fixtures.errors());
     private final CreateReturnLabelWorker label = new CreateReturnLabelWorker(Fixtures.errors());
     private final IssueRefundWorker refund = new IssueRefundWorker(Fixtures.errors());
 
@@ -51,11 +53,11 @@ class SimulatedWorkersTest {
 
     @Test
     void reasonCategories() {
-        assertThat(AssessReturnWorker.category(null)).isEqualTo("UNKNOWN");
-        assertThat(AssessReturnWorker.category("DEFECTIVE")).isEqualTo("QUALITY");
-        assertThat(AssessReturnWorker.category("WRONG_ITEM")).isEqualTo("SHIPPING_ERROR");
-        assertThat(AssessReturnWorker.category("CHANGED_MIND")).isEqualTo("CHANGED_MIND");
-        assertThat(AssessReturnWorker.category("NOT_AS_DESCRIBED")).isEqualTo("EXPECTATION");
+        assertThat(ReasonCategories.of(null)).isEqualTo("UNKNOWN");
+        assertThat(ReasonCategories.of("DEFECTIVE")).isEqualTo("QUALITY");
+        assertThat(ReasonCategories.of("WRONG_ITEM")).isEqualTo("SHIPPING_ERROR");
+        assertThat(ReasonCategories.of("CHANGED_MIND")).isEqualTo("CHANGED_MIND");
+        assertThat(ReasonCategories.of("NOT_AS_DESCRIBED")).isEqualTo("EXPECTATION");
     }
 
     // ---- create-return-label
