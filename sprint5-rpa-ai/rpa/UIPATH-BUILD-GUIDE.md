@@ -60,7 +60,7 @@ Test cases and their results are in [TEST-CASES.md](TEST-CASES.md). Check the re
 
 ## 6. Export
 
-The project lives in the Studio Web account of the team member (project `ShopEasy_StockBooking`, workflow `Main.xaml`, Cloud Workspace). It has **not** been exported or published yet. For the hand-in: download the project from Studio Web (or publish and add the link) and save it in `rpa/` (folder `ShopEasy_StockBooking/`); a download needs a decision by the team member.
+The project lives in the Studio Web account of the team member (project `ShopEasy_StockBooking`, workflow `Main.xaml`, Cloud Workspace). It was exported on 21.12.2026 ("Download solution", done by the team member because the automated download did not arrive): archive `ShopEasy_StockBooking.uis` and the unpacked project in `ShopEasy_StockBooking/` (`Main.xaml`, `project.json`). It is not published to Orchestrator.
 
 ## 7. Not built (optional part of the task)
 
