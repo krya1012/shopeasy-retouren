@@ -24,6 +24,8 @@ Limits of the checks, found while testing:
 | T10 | Page not reachable | URL of the project changed on purpose to a file name that does not exist (`ERP_BestanZZdsbuchung.html`) | `SYSTEM_ERROR`, no crash | **partial**: the first activity (Type Into) failed with "Could not find the user-interface (UI) element for this action"; the Try Catch caught it; `status=SYSTEM_ERROR` with that text; the run ended as "Successful". **No screenshot** and **no message to the clerk** (not built). The URL was restored and checked afterwards. | none |
 | T11 | Selector changed | `#book-btn` changed to `#book-btnx` in the Click activity | exception caught, `SYSTEM_ERROR`; fix the selector afterwards | **partial**: Click failed ("Could not find the user-interface (UI) element"), the catch ran, `status=SYSTEM_ERROR`. **No screenshot** (not built). The selector was restored and T1 was run again: `BOOKED`. | none |
 
+Screenshot of the finished workflow in Studio Web: [screenshots/workflow-overview.jpg](screenshots/workflow-overview.jpg) (Try Catch, Retry Scope, Use Browser). Screenshots of single test runs are still missing.
+
 Notes for the reflection:
 
 - **Build time:** not measured. Most of the effort went into the first connection of Studio Web to the local machine (UiPath Assistant, Chrome extension, macOS permissions) and into finding how Studio Web works (see [UIPATH-BUILD-GUIDE.md](UIPATH-BUILD-GUIDE.md), section 8). The workflow itself is small (about 25 activities, most of them one-line Assign, Get Text and Get Attribute steps).

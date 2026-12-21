@@ -1,3 +1,7 @@
 .DS_Store
 __pycache__/
 *.pyc
+
+# UiPath installers (downloaded for Sprint 5)
+sprint5-rpa-ai/*.dmg
+sprint5-rpa-ai/*.pkg
