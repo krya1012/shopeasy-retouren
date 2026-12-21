@@ -41,8 +41,9 @@ public class ClientConfig {
     /** HTTP client for the n8n webhooks (Sprint 5): the read timeout is long, because the AI agent calls an LLM. */
     @Bean
     RestClient n8nClient(WorkflowProperties properties) {
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
-                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
+        // HTTP/1.1 only: the JDK client would otherwise send an "Upgrade: h2c" header, and n8n answers 404 to it
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1).connectTimeout(Duration.ofSeconds(2)).build());
         factory.setReadTimeout(properties.agent().timeout());
         return RestClient.builder().baseUrl(properties.agent().baseUrl()).requestFactory(factory).build();
     }

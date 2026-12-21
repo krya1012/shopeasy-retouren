@@ -35,7 +35,7 @@ workflow:
   # --workflow.agent.mode=n8n after importing the workflows (sprint5-rpa-ai/n8n/import.sh).
   agent:
     mode: stub
-    base-url: http://localhost:5678/webhook
+    base-url: http://127.0.0.1:5678/webhook
     # an AI agent with tools needs several LLM calls
     timeout: PT45S
     # an e-mail read with less confidence goes to a clerk

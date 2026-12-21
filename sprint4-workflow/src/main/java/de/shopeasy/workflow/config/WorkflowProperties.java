@@ -39,7 +39,7 @@ public record WorkflowProperties(
      * @param minConfidence an e-mail read with less confidence goes to a clerk
      */
     public record Agent(@DefaultValue("STUB") Mode mode,
-                        @DefaultValue("http://localhost:5678/webhook") String baseUrl,
+                        @DefaultValue("http://127.0.0.1:5678/webhook") String baseUrl,
                         @DefaultValue("PT45S") Duration timeout,
                         @DefaultValue("0.8") double minConfidence) {
 

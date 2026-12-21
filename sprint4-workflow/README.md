@@ -58,7 +58,7 @@ The step-by-step demo with all cases is in [DEMO-SCRIPT.md](DEMO-SCRIPT.md). In 
 ./gradlew bootRun
 ```
 
-starts the workers (after the Sprint 2 services and the cluster run, and the model is deployed with `c8ctl deploy process/returns-process.bpmn process/registration-check.dmn process/acceptance-decision.dmn process/forms/*.form --profile=local`). The start messages are `marketplace-return-received` (sent by the poller), `webshop-return-registered` and `email-return-received`; the parcel arrives with `parcel-arrived` (correlation key `returnId`). For a short demo of the timer, start the instance with the variable `arrivalTimeout` set to `PT2M`. Settings (`workflow.*`: REST mock URL, gRPC target, retry pause, poller) are in `src/main/resources/application.yaml`; `--workflow.poller.enabled=false` switches the poller off.
+starts the workers (`./gradlew bootRun --args='--workflow.agent.mode=n8n'` lets them call the n8n AI workflows of Sprint 5; the default is the stub of Sprint 4) (after the Sprint 2 services and the cluster run, and the model is deployed with `c8ctl deploy process/returns-process.bpmn process/registration-check.dmn process/acceptance-decision.dmn process/forms/*.form --profile=local`). The start messages are `marketplace-return-received` (sent by the poller), `webshop-return-registered` and `email-return-received`; the parcel arrives with `parcel-arrived` (correlation key `returnId`). For a short demo of the timer, start the instance with the variable `arrivalTimeout` set to `PT2M`. Settings (`workflow.*`: REST mock URL, gRPC target, retry pause, poller) are in `src/main/resources/application.yaml`; `--workflow.poller.enabled=false` switches the poller off.
 
 ## Checks without a cluster
 
